@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrikeNet — Lightning Detection Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f5c542;
+    --white: #eef2f7;
+    --dim: #9ab0cc;
+    --bg: #020b16;
+    --bg2: #050f1e;
+    --bg3: #071525;
+    --panel: #0a1d30;
+    --border: rgba(245, 197, 66, 0.25);
+    --border-bright: rgba(245, 197, 66, 0.7);
+    --glow: 0 0 20px rgba(245, 197, 66, 0.4);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS ── */
+  #lightning-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(2, 11, 22, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-shadow: var(--glow);
+  }
+
+  .nav-logo span {
+    color: var(--white);
+    opacity: 0.6;
+    font-size: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    margin-left: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  #home {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-title .accent {
+    color: var(--gold);
+    text-shadow: 0 0 60px rgba(245,197,66,0.5), 0 0 120px rgba(245,197,66,0.2);
+  }
+
+  .hero-sub {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--dim);
+    max-width: 520px;
+    line-height: 1.7;
+    margin: 1.5rem auto 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(245, 197, 66, 0.08);
+    border: 1px solid var(--border-bright);
+    border-radius: 2rem;
+    padding: 0.5rem 1.2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .pulse-dot {
+    width: 8px; height: 8px;
+    background: #4fffb0;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(79,255,176,0.5); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(79,255,176,0); }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .scroll-arrow {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollDrop 1.5s 1.5s infinite;
+  }
+
+  @keyframes scrollDrop {
+    0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+  }
+
+  /* ── SECTION WRAPPER ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 1.5rem 2rem;
+    gap: 1rem;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 3rem 3rem 1.5rem;
+  }
+
+  .section-divider .label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .section-divider .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── DOCUMENTS SECTION ── */
+  #documents {
+    padding: 0 2rem 5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .docs-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .docs-heading span { color: var(--gold); }
+
+  .docs-subhead {
+    color: var(--dim);
+    font-size: 0.9rem;
+    margin-bottom: 2.5rem;
+    max-width: 460px;
+  }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .doc-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.6rem 1.8rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.2s;
+    text-decoration: none;
+    display: block;
+  }
+
+  .doc-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(245,197,66,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .doc-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+  }
+
+  .doc-card:hover::before { opacity: 1; }
+
+  .doc-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .doc-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .doc-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  .doc-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dim);
+    margin-bottom: 0.4rem;
+  }
+
+  .doc-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+    transition: color 0.2s;
+  }
+
+  .doc-card:hover .doc-title { color: var(--gold); }
+
+  .doc-desc {
+    font-size: 0.82rem;
+    color: var(--dim);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .doc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 0.9rem;
+  }
+
+  .doc-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dim);
+  }
+
+  .doc-arrow {
+    font-size: 0.85rem;
+    color: var(--gold);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .doc-card:hover .doc-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ── VERSION PICKER ── */
+  .version-picker {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+
+  .version-btn {
+    flex: 1;
+    padding: 0.5rem 0.6rem;
+    background: rgba(245,197,66,0.07);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--gold);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    text-decoration: none;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .version-btn:hover {
+    background: rgba(245,197,66,0.18);
+    border-color: var(--border-bright);
+  }
+
+  /* ── ABOUT SECTION ── */
+  #about {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 4rem 3rem;
+    max-width: 100%;
+  }
+
+  .about-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+    color: var(--white);
+  }
+
+  .about-title span { color: var(--gold); }
+
+  .about-body {
+    color: var(--dim);
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+
+  .spec-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 0.8rem 1rem;
+    border-radius: 2px;
+  }
+
+  .spec-item-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.2rem;
+  }
+
+  .spec-item-val {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .spec-list { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.8rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="lightning-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Lightning Detector</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#documents">Documents</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <p class="hero-eyebrow">⚡ Senior Design Project</p>
+  <h1 class="hero-title">
+    LIGHTNING<br><span class="accent">DETECTOR</span>
+  </h1>
+  <p class="hero-sub">
+    A real-time lightning detection and localization project using VLF sensor data and time-difference-of-arrival analysis.
+  </p>
+  <div class="hero-badge">
+    <div class="pulse-dot"></div>
+    Group 12
+  </div>
+
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value">David Zima</div>
+    <div class="stat-label">Electrical Engineering</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">William Zabin</div>
+    <div class="stat-label">Electrical Engineering</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">Beatriz Navas</div>
+    <div class="stat-label">Computer Engineering</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">Benjamin Titus</div>
+    <div class="stat-label">Computer Engineering</div>
+  </div>
+</div>
+
+<!-- DOCUMENTS -->
+<section>
+  <div class="section-divider">
+    <span class="label">// Project Documents</span>
+    <div class="line"></div>
+  </div>
+  <div id="documents">
+    <h2 class="docs-heading">PROJECT <span>FILES</span></h2>
+    <p class="docs-subhead">Technical documentation and project deliverables for the lightning detection system.</p>
+
+    <div class="doc-grid">
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">📋</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-001</div>
+        <div class="doc-title">Divide &amp; Conquer</div>
+        <div class="doc-desc">Project description, goals, hardware &amp; software scope, bill of materials, team work distribution, and project milestones.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 2 versions</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="DandC.pdf">⬇ Version 1</a>
+          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">🔬</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-002</div>
+        <div class="doc-title">Midterm Milestone Report</div>
+        <div class="doc-desc">Detailed report of our project progress on the VLF antenna array, signal conditioning circuits, and PCB layout specifications.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 2 versions</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="#" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">💻</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-003</div>
+        <div class="doc-title">Final Report</div>
+        <div class="doc-desc">Finalized project report including results, analysis, and conclusions.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 2 versions</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="#" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+        </div>
+      </div>
+
+      <a class="doc-card" href="#" onclick="return false;">
+        <div class="doc-card-top">
+          <div class="doc-icon">📊</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-004</div>
+        <div class="doc-title">Test Results & Validation</div>
+        <div class="doc-desc">Field testing data, accuracy benchmarks, comparison with reference stations, and statistical analysis of detection performance.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Updated Jun 2026 · 21 pages</span>
+          <span class="doc-arrow">→</span>
+        </div>
+      </a>
+
+      <a class="doc-card" href="#" onclick="return false;">
+        <div class="doc-card-top">
+          <div class="doc-icon">🗺️</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-005</div>
+        <div class="doc-title">Deployment & Operations Manual</div>
+        <div class="doc-desc">Step-by-step guide for installing sensor nodes, network configuration, calibration procedures, and ongoing maintenance protocols.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Updated Jun 2026 · 18 pages</span>
+          <span class="doc-arrow">→</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div>
+      <h2 class="about-title">ABOUT THE <span>PROJECT</span></h2>
+      <p class="about-body">
+        The Lightning Detector is a UCF Senior Design project by Group 12, sponsored by RF Laboratories, Inc. The goal is to design and build a portable lightning detection safety and tracking device aimed at picnickers and campers.
+        <br><br>
+        The system uses a VLF (Very Low Frequency) radio receiver tuned to the 3–30 kHz range — the frequency band produced by lightning discharges — to detect electromagnetic activity and estimate the proximity and movement of nearby strikes.
+        <br><br>
+        When a strike is detected, the device triggers audio and visual alarms via a buzzer, LEDs, and a voice synthesizer. A Bluetooth Low Energy (BLE) transceiver also pushes real-time alerts to a paired smartphone app, displaying strike status and estimated distance.
+      </p>
+    </div>
+    <div class="spec-list">
+      <div class="spec-item">
+        <div class="spec-item-label">Detection Method</div>
+        <div class="spec-item-val">VLF Radio (3–30 kHz)</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-item-label">Microcontroller</div>
+        <div class="spec-item-val">ESP32 DevKit V1</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-item-label">Wireless</div>
+        <div class="spec-item-val">Bluetooth Low Energy</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-item-label">Alerts</div>
+        <div class="spec-item-val">Voice, LED & Buzzer</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-item-label">Budget</div>
+        <div class="spec-item-val">~$164 BOM / $1000 cap</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-item-label">Sponsor</div>
+        <div class="spec-item-val">RF Laboratories, Inc.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Lightning Detector</div>
+  <div class="footer-copy">UCF Senior Design · Group 12 · 2026</div>
+</footer>
+
+<script>
+// ── LIGHTNING CANVAS ──
+const canvas = document.getElementById('lightning-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function randBetween(a, b) { return a + Math.random() * (b - a); }
+
+class LightningBolt {
+  constructor() { this.reset(); }
+
+  reset() {
+    this.x = randBetween(0.1, 0.9) * canvas.width;
+    this.segments = [];
+    this.alpha = 0;
+    this.maxAlpha = randBetween(0.3, 0.7);
+    this.state = 'fade-in'; // fade-in | hold | fade-out | dead
+    this.holdTimer = 0;
+    this.holdDuration = randBetween(80, 200);
+    this.speed = randBetween(0.03, 0.07);
+    this.nextStrike = randBetween(800, 4000);
+    this.build();
+  }
+
+  build() {
+    this.segments = [];
+    let x = this.x;
+    let y = -10;
+    const targetY = randBetween(canvas.height * 0.35, canvas.height * 0.8);
+    while (y < targetY) {
+      const nx = x + randBetween(-60, 60);
+      const ny = y + randBetween(30, 80);
+      this.segments.push({ x1: x, y1: y, x2: nx, y2: Math.min(ny, targetY) });
+
+      // occasional branch
+      if (Math.random() < 0.25 && this.segments.length > 2) {
+        let bx = nx, by = Math.min(ny, targetY);
+        const branchLen = Math.floor(randBetween(2, 5));
+        const bSegs = [];
+        for (let i = 0; i < branchLen; i++) {
+          const bnx = bx + randBetween(-40, 40);
+          const bny = by + randBetween(20, 50);
+          bSegs.push({ x1: bx, y1: by, x2: bnx, y2: bny, branch: true });
+          bx = bnx; by = bny;
+        }
+        this.segments.push(...bSegs);
+      }
+
+      x = nx;
+      y = Math.min(ny, targetY);
+    }
+  }
+
+  update() {
+    if (this.state === 'fade-in') {
+      this.alpha += this.speed;
+      if (this.alpha >= this.maxAlpha) {
+        this.alpha = this.maxAlpha;
+        this.state = 'hold';
+      }
+    } else if (this.state === 'hold') {
+      this.holdTimer++;
+      if (this.holdTimer > this.holdDuration) this.state = 'fade-out';
+    } else if (this.state === 'fade-out') {
+      this.alpha -= this.speed * 0.6;
+      if (this.alpha <= 0) {
+        this.alpha = 0;
+        this.state = 'dead';
+      }
+    }
+  }
+
+  draw() {
+    if (this.alpha <= 0) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    this.segments.forEach(seg => {
+      const isBranch = seg.branch;
+      const w = isBranch ? 0.8 : randBetween(1.2, 2.2);
+
+      // outer glow
+      ctx.strokeStyle = `rgba(245,197,66,${this.alpha * 0.3})`;
+      ctx.lineWidth = w * 5;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+
+      // core
+      ctx.strokeStyle = `rgba(255,255,210,${this.alpha})`;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+}
+
+const bolts = [];
+const BOLT_COUNT = 5;
+const timers = [];
+
+function spawnBolt() {
+  const b = new LightningBolt();
+  bolts.push(b);
+}
+
+// Stagger initial strikes
+for (let i = 0; i < BOLT_COUNT; i++) {
+  setTimeout(() => spawnBolt(), i * 600 + Math.random() * 500);
+}
+
+// Periodic respawns
+setInterval(() => {
+  const dead = bolts.findIndex(b => b.state === 'dead');
+  if (dead !== -1) bolts.splice(dead, 1);
+  spawnBolt();
+}, 1200);
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw subtle atmospheric layer gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, 'rgba(8,20,45,0.25)');
+  grad.addColorStop(0.5, 'rgba(2,11,22,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  bolts.forEach(b => { b.update(); b.draw(); });
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
