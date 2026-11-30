@@ -432,6 +432,50 @@
     border-color: var(--border-bright);
   }
 
+  /* ── VIDEOS SECTION ── */
+  #videos {
+    padding: 0 2rem 5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+    gap: 1.2rem;
+  }
+
+  .video-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+
+  .video-card:hover { border-color: var(--border-bright); }
+
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .video-frame iframe,
+  .video-frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-info { padding: 1.1rem 1.4rem 1.3rem; }
+
+  .video-card:hover .doc-title { color: var(--gold); }
+
+  .video-info .doc-desc { margin-bottom: 0; }
+
   /* ── ABOUT SECTION ── */
   #about {
     background: var(--bg2);
@@ -544,6 +588,7 @@
   <ul class="nav-links">
     <li><a href="#home">Home</a></li>
     <li><a href="#documents">Documents</a></li>
+    <li><a href="#videos">Videos</a></li>
     <li><a href="#about">About</a></li>
   </ul>
 </nav>
@@ -608,8 +653,8 @@
           <span class="doc-meta">Group 12 · 2 versions</span>
         </div>
         <div class="version-picker">
-          <a class="version-btn" href="DandC.pdf">⬇ Version 1</a>
-          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+          <a class="version-btn" href="DandC.pdf" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="DandCV2.pdf" target="_blank">⬇ Version 2</a>
         </div>
       </div>
 
@@ -625,8 +670,24 @@
           <span class="doc-meta">Group 12 · 2 versions</span>
         </div>
         <div class="version-picker">
-          <a class="version-btn" href="#" target="_blank">⬇ Version 1</a>
-          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+          <a class="version-btn" href="MidtermMilestoneReport.pdf" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="MidtermMilestoneReportAmended.pdf" target="_blank">⬇ Amended</a>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">🖥️</div>
+          <span class="doc-tag">PPTX</span>
+        </div>
+        <div class="doc-num">DOC-003</div>
+        <div class="doc-title">CDR Presentation Slides</div>
+        <div class="doc-desc">Critical Design Review slide deck covering the system design, hardware and software architecture, and project plan.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 1 version</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="CDRPresentation.pptx" download>⬇ Download</a>
         </div>
       </div>
 
@@ -635,15 +696,48 @@
           <div class="doc-icon">💻</div>
           <span class="doc-tag">PDF</span>
         </div>
-        <div class="doc-num">DOC-003</div>
+        <div class="doc-num">DOC-004</div>
         <div class="doc-title">Final Report</div>
         <div class="doc-desc">Finalized project report including results, analysis, and conclusions.</div>
         <div class="doc-footer">
           <span class="doc-meta">Group 12 · 2 versions</span>
         </div>
         <div class="version-picker">
-          <a class="version-btn" href="#" target="_blank">⬇ Version 1</a>
-          <a class="version-btn" href="#" onclick="return false;">⬇ Version 2</a>
+          <a class="version-btn" href="FinalReport.pdf" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="FinalReportV2.pdf" target="_blank">⬇ Version 2</a>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">📄</div>
+          <span class="doc-tag">PDF</span>
+        </div>
+        <div class="doc-num">DOC-005</div>
+        <div class="doc-title">Conference Paper</div>
+        <div class="doc-desc">Conference-format paper covering the detector architecture, voice playback, BLE companion app, lightning emulator, and prototype test results.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 2 versions</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="ConferencePaper.pdf" target="_blank">⬇ Version 1</a>
+          <a class="version-btn" href="ConferencePaperV2.pdf" target="_blank">⬇ Version 2</a>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-top">
+          <div class="doc-icon">🎤</div>
+          <span class="doc-tag">PPTX</span>
+        </div>
+        <div class="doc-num">DOC-006</div>
+        <div class="doc-title">Final Presentation Slides</div>
+        <div class="doc-desc">Final presentation slide deck summarizing the design, implementation, test results, and lessons learned.</div>
+        <div class="doc-footer">
+          <span class="doc-meta">Group 12 · 1 version</span>
+        </div>
+        <div class="version-picker">
+          <a class="version-btn" href="FinalPresentation.pptx" download>⬇ Download</a>
         </div>
       </div>
 
@@ -652,7 +746,7 @@
           <div class="doc-icon">📊</div>
           <span class="doc-tag">PDF</span>
         </div>
-        <div class="doc-num">DOC-004</div>
+        <div class="doc-num">DOC-007</div>
         <div class="doc-title">Test Results & Validation</div>
         <div class="doc-desc">Field testing data, accuracy benchmarks, comparison with reference stations, and statistical analysis of detection performance.</div>
         <div class="doc-footer">
@@ -666,7 +760,7 @@
           <div class="doc-icon">🗺️</div>
           <span class="doc-tag">PDF</span>
         </div>
-        <div class="doc-num">DOC-005</div>
+        <div class="doc-num">DOC-008</div>
         <div class="doc-title">Deployment & Operations Manual</div>
         <div class="doc-desc">Step-by-step guide for installing sensor nodes, network configuration, calibration procedures, and ongoing maintenance protocols.</div>
         <div class="doc-footer">
@@ -674,6 +768,88 @@
           <span class="doc-arrow">→</span>
         </div>
       </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section>
+  <div class="section-divider">
+    <span class="label">// Project Videos</span>
+    <div class="line"></div>
+  </div>
+  <div id="videos">
+    <h2 class="docs-heading">PROJECT <span>VIDEOS</span></h2>
+    <p class="docs-subhead">Design reviews, demonstrations, and presentations from each stage of the project.</p>
+
+    <div class="video-grid">
+
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/AVev3aAR_2s" title="Critical Design Review" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-001</div>
+          <div class="doc-title">Critical Design Review</div>
+          <div class="doc-desc">CDR presentation covering the system design, hardware and software architecture, and project plan.</div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/Lc8Dx0-7Gcc" title="Midterm Demo" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-002</div>
+          <div class="doc-title">Midterm Demo</div>
+          <div class="doc-desc">Midterm demonstration of the prototype and progress toward project milestones.</div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-frame">
+          <video src="DemoVideoFinal.mp4" controls preload="metadata" title="Mini Demo"></video>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-003</div>
+          <div class="doc-title">Mini Demo</div>
+          <div class="doc-desc">Short demonstration video showing the lightning detector and emulator in action.</div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/uC_JJ8xU5ZY" title="Final Demo" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-004</div>
+          <div class="doc-title">Final Demo</div>
+          <div class="doc-desc">Final demonstration of the lightning detector and emulator in action.</div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/d_f-L98gSyo" title="Final Demonstration Video" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-005</div>
+          <div class="doc-title">Final Demonstration Video</div>
+          <div class="doc-desc">Final demonstration video showcasing the completed lightning detection system.</div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/Lw26uiqTKZg" title="Final Presentation" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <div class="doc-num">VID-006</div>
+          <div class="doc-title">Final Presentation</div>
+          <div class="doc-desc">Final project presentation summarizing the design, results, and lessons learned.</div>
+        </div>
+      </div>
 
     </div>
   </div>
